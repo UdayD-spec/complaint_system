@@ -5,7 +5,8 @@ import datetime
 import io
 import random
 import csv
-from functools import wraps  
+from functools import wraps    
+import os
 
 def admin_required(view_func):
     @wraps(view_func)
@@ -23,7 +24,7 @@ app.secret_key = "secret123"
 # =================================================
 # DB (single clean handler)
 # =================================================
-DB_PATH = "database.db"
+DB_PATH = "/tmp/database.db" if os.environ.get("VERCEL") else "database.db"
 
 def get_db():
     if "db" not in g:
@@ -39,10 +40,9 @@ def close_db(exception):
         db.close()
 
 def get_db_connection():
-    conn = sqlite3.connect("database.db")
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
-
 
 # =================================================
 # CAPTCHA (Alphanumeric - CAPITAL ONLY)
